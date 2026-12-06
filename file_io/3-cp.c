@@ -17,6 +17,36 @@ void close_file(int fd)
 }
 
 /**
+ * copy_file - Copies data between two files
+ * @from: Source file descriptor
+ * @to: Destination file descriptor
+ * @argv: Array of arguments
+ */
+void copy_file(int from, int to, char **argv)
+{
+	char buffer[1024];
+	ssize_t bytes_read, bytes_written;
+
+	while ((bytes_read = read(from, buffer, 1024)) > 0)
+	{
+		bytes_written = write(to, buffer, bytes_read);
+		if (bytes_written != bytes_read)
+		{
+			dprintf(STDERR_FILENO,
+				"Error: Can't write to %s\n", argv[2]);
+			exit(99);
+		}
+	}
+
+	if (bytes_read == -1)
+	{
+		dprintf(STDERR_FILENO,
+			"Error: Can't read from file %s\n", argv[1]);
+		exit(98);
+	}
+}
+
+/**
  * main - Copies content from one file to another
  * @argc: Number of arguments
  * @argv: Array of arguments
@@ -26,8 +56,6 @@ void close_file(int fd)
 int main(int argc, char **argv)
 {
 	int from, to;
-	ssize_t bytes_read, bytes_written;
-	char buffer[1024];
 
 	if (argc != 3)
 	{
@@ -50,24 +78,7 @@ int main(int argc, char **argv)
 		exit(99);
 	}
 
-	while ((bytes_read = read(from, buffer, 1024)) > 0)
-	{
-		bytes_written = write(to, buffer, bytes_read);
-		if (bytes_written != bytes_read)
-		{
-			dprintf(STDERR_FILENO,
-				"Error: Can't write to %s\n", argv[2]);
-			exit(99);
-		}
-	}
-
-	if (bytes_read == -1)
-	{
-		dprintf(STDERR_FILENO,
-			"Error: Can't read from file %s\n", argv[1]);
-		exit(98);
-	}
-
+	copy_file(from, to, argv);
 	close_file(from);
 	close_file(to);
 
